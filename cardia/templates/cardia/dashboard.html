@@ -23,18 +23,18 @@
         {% if self_person %}
             <div class="action-row row">
                 <div class="col-12 col-sm-6 col-lg-4 mb-2">
-                    <a href="{% url 'prediction' self_person.id %}" class="action-btn btn btn-outline-primary btn-block">
+                    <a href="{% url 'cardia:prediction' self_person.id %}" class="action-btn btn btn-outline-primary btn-block">
                         𖹭 Assessment
                     </a>
                 </div>
                 <div class="col-12 col-sm-6 col-lg-4 mb-2">
-                    <a href="{% url 'add_person' %}" class="action-btn btn btn-outline-primary btn-block">
+                    <a href="{% url 'cardia:add_person' %}" class="action-btn btn btn-outline-primary btn-block">
                        ⨁ Add Member
                     </a>
                 </div>
                 
                 <div class="col-12 col-sm-6 col-lg-4 mb-2">
-                    <a href="{% url 'history' %}" class="action-btn btn btn-outline-primary btn-block">
+                    <a href="{% url 'cardia:history' %}" class="action-btn btn btn-outline-primary btn-block">
                         ◴ History
                     </a>
                 </div>
@@ -42,7 +42,7 @@
         {% else %}
             <div class="action-row row">
                 <div class="col-12 col-sm-6 col-lg-4 mb-2">
-                    <a href="{% url 'add_person' %}?self=true" class="action-btn btn btn-primary btn-block">
+                    <a href="{% url 'cardia:add_person' %}?self=true" class="action-btn btn btn-primary btn-block">
                         Create Profile
                     </a>
                 </div>
@@ -68,13 +68,13 @@
     </div>
 
     <div class="member-actions d-flex flex-wrap">
-        <a href="{% url 'prediction' person.id %}" class="btn btn-sm btn-primary mr-1 mb-1">
+        <a href="{% url 'cardia:prediction' person.id %}" class="btn btn-sm btn-primary mr-1 mb-1">
             𖹭 Assessment
         </a>
-        <a href="{% url 'edit_person' person.id %}" class="btn btn-outline-secondary btn-sm mr-1 mb-1">
+        <a href="{% url 'cardia:edit_person' person.id %}" class="btn btn-outline-secondary btn-sm mr-1 mb-1">
             Edit
         </a>
-        <a href="{% url 'details' person.id %}" class="btn btn-sm btn-outline-secondary mb-1">
+        <a href="{% url 'cardia:details' person.id %}" class="btn btn-sm btn-outline-secondary mb-1">
             Details
         </a>
     </div>

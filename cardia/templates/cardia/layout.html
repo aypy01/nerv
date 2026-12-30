@@ -21,19 +21,19 @@
                 <ul class="navbar-nav ml-auto">
                     {% if user.is_authenticated %}
     <li class="nav-item {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'details' %}active{% endif %}">
-        <a class="nav-link nav-user" href="{% if self_person %}{% url 'details' self_person.id %}{% else %}{% url 'dashboard' %}{% endif %}">
+        <a class="nav-link nav-user" href="{% if self_person %}{% url 'cardia:details' self_person.id %}{% else %}{% url 'cardia:dashboard' %}{% endif %}">
             {{ user.username }}
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" href="{% url 'logout' %}">Log Out</a>
+        <a class="nav-link" href="{% url 'cardia:logout' %}">Log Out</a>
     </li>
 {% else %}
     <li class="nav-item">
-        <a class="nav-link" href="{% url 'login' %}">Log In</a>
+        <a class="nav-link" href="{% url 'cardia:login' %}">Log In</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" href="{% url 'register' %}">Register</a>
+        <a class="nav-link" href="{% url 'cardia:register' %}">Register</a>
     </li>
 {% endif %}
 

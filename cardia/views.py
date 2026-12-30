@@ -50,7 +50,7 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
-            return HttpResponseRedirect(reverse("dashboard"))
+            return HttpResponseRedirect(reverse("cardia:dashboard"))
         else:
             return render(request, "cardia/login.html", {
                 "message": "Invalid username or password."
@@ -61,9 +61,7 @@ def login_view(request):
 
 def logout_view(request):
     logout(request)
-    return render(request, "cardia/login.html", {
-        "message": "Logged Out"
-    })
+    return HttpResponseRedirect(reverse("cardia:login"))
 
 
 def register(request):
@@ -86,7 +84,7 @@ def register(request):
             })
 
         login(request, user)
-        return HttpResponseRedirect(reverse("dashboard"))
+        return HttpResponseRedirect(reverse("cardia:dashboard"))
 
     return render(request, "cardia/register.html")
 
@@ -245,7 +243,7 @@ def add_person(request):
         owner=request.user,
         relationship="self"
     ).exists():
-        return HttpResponseRedirect(reverse("dashboard"))
+        return HttpResponseRedirect(reverse("cardia:dashboard"))
 
     if request.method == "POST":
         relationship = "self" if is_self else request.POST["relationship"]
@@ -258,7 +256,7 @@ def add_person(request):
             sex=request.POST["sex"],
         )
 
-        return HttpResponseRedirect(reverse("dashboard"))
+        return HttpResponseRedirect(reverse("cardia:dashboard"))
 
     return render(request, "cardia/add.html", {
         "is_self": is_self
@@ -282,7 +280,7 @@ def edit(request, person_id):
         person.save()
 
         return HttpResponseRedirect(
-            reverse("details", args=[person.id])
+            reverse("cardia:details", args=[person.id])
         )
 
     return render(request, "cardia/add.html", {
@@ -304,12 +302,12 @@ def delete_person(request, person_id):
             user = request.user
             logout(request)
             user.delete()
-            return HttpResponseRedirect(reverse("index"))
+            return HttpResponseRedirect(reverse("cardia:index"))
 
         person.delete()
-        return HttpResponseRedirect(reverse("dashboard"))
+        return HttpResponseRedirect(reverse("cardia:dashboard"))
 
-    return HttpResponseRedirect(reverse("dashboard"))
+    return HttpResponseRedirect(reverse("cardia:dashboard"))
 
 
 @login_required

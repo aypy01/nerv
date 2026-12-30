@@ -3,7 +3,7 @@
 
 <div class="details-page">
     <div class="mb-2 mb-sm-0">
-                <a href="{% url 'dashboard' %}" class="back-link btn btn-outline-secondary btn-sm">
+                <a href="{% url 'cardia:dashboard' %}" class="back-link btn btn-outline-secondary btn-sm">
                     Back to Dashboard
                 </a>
             </div>
@@ -29,14 +29,14 @@
                 <p class="mb-0"><strong>Member Since:</strong> {{ person.created_at|date:"d M Y" }}</p>
 
                 <div class="profile-actions d-flex flex-wrap border-top pt-3 mt-3">
-                    <a href="{% url 'prediction' person.id %}" class="btn btn-primary btn-sm mr-2 mb-1">
+                    <a href="{% url 'cardia:prediction' person.id %}" class="btn btn-primary btn-sm mr-2 mb-1">
                         ⨁ New Assessment
                     </a>
-                    <a href="{% url 'edit_person' person.id %}" class="btn btn-outline-secondary btn-sm mr-2 mb-1">
+                    <a href="{% url 'cardia:edit_person' person.id %}" class="btn btn-outline-secondary btn-sm mr-2 mb-1">
                         Edit
                     </a>
                     <form class="delete-member-form d-inline mb-1"
-                          action="{% url 'delete_person' person.id %}"
+                          action="{% url 'cardia:delete_person' person.id %}"
                           method="POST"
                           {% if is_self_profile %}
                           onsubmit="return confirm('Warning: Deleting your own profile will permanently delete your entire CARDIA account, all family profiles, and all prediction history. Click OK to delete your account or Cancel to keep it.');"

@@ -9,7 +9,7 @@
     <!-- Header -->
     <div class="history-header pb-2 mb-4 border-bottom">
         <div class="mb-2">
-            <a href="{% url 'dashboard' %}" class="back-link btn btn-outline-secondary btn-sm">
+            <a href="{% url 'cardia:dashboard' %}" class="back-link btn btn-outline-secondary btn-sm">
                 Back to Dashboard
             </a>
         </div>
@@ -34,7 +34,7 @@
                             </div>
                         </div>
 
-                        <a href="{% url 'details' person.id %}" class="btn btn-outline-primary btn-sm btn-block">
+                        <a href="{% url 'cardia:details' person.id %}" class="btn btn-outline-primary btn-sm btn-block">
                             View Full History
                         </a>
                     </div>

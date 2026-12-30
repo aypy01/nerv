@@ -12,6 +12,7 @@ ALLOWED_HOSTS = ["*"]
 
 INSTALLED_APPS = [
     "nerv",
+    "cardia",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -67,3 +68,7 @@ TEMPLATES = [
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+#Cardia app login reverse
+LOGIN_URL = "/cardia/login"
+LOGIN_REDIRECT_URL = "/cardia/dashboard/"

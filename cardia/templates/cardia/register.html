@@ -14,7 +14,7 @@
                 <div class="auth-error alert alert-danger py-2">{{ message }}</div>
             {% endif %}
 
-            <form class="auth-form" action="{% url 'register' %}" method="post">
+            <form class="auth-form" action="{% url 'cardia:register' %}" method="post">
                 {% csrf_token %}
 
                 <div class="form-group">
@@ -41,7 +41,7 @@
             </form>
 
             <p class="auth-switch text-muted small mt-3 mb-0">
-                Already have an account? <a href="{% url 'login' %}">Log In here</a>
+                Already have an account? <a href="{% url 'cardia:login' %}">Log In here</a>
             </p>
 
         </div>
