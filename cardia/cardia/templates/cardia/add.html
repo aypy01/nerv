@@ -1,0 +1,104 @@
+{% extends "cardia/layout.html" %}
+
+{% block title %}CARDIA | {% if person %}Edit Profile{% elif is_self %}Create Profile{% else %}Add Family Member{% endif %}{% endblock %}
+
+{% block body %}
+
+<div class="add-member-page row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+
+        <div class="mb-3">
+            <a href="{% url 'dashboard' %}"
+               class="back-link btn btn-outline-secondary btn-sm">
+                Back to Dashboard
+            </a>
+        </div>
+
+        <div class="add-member-card card p-4 shadow-sm">
+            <div class="form-header mb-3">
+                <h2 class="form-title h4 mb-1">
+                    {% if person %}
+                        Edit {{ person.name }}
+                    {% elif is_self %}
+                        Create Your Profile
+                    {% else %}
+                        Add Family Member
+                    {% endif %}
+                </h2>
+                <p class="form-subtitle text-muted small mb-0">
+                    {% if is_self %}
+                        Enter your personal details to start using CARDIA.
+                    {% else %}
+                        Enter the details of the person. Date of birth is optional.
+                    {% endif %}
+                </p>
+            </div>
+
+            <form class="add-member-form" method="post">
+                {% csrf_token %}
+
+                <div class="field-group form-group">
+                    <label>Name</label>
+                    <input class="form-control"
+                           type="text"
+                           name="name"
+                           placeholder="Full name"
+                           value="{{ person.name|default:'' }}"
+                           required>
+                </div>
+
+                {% if not is_self %}
+                <div class="field-group form-group">
+                    <label>Relationship</label>
+                    <select class="form-control" name="relationship" required>
+                        <option value="">Select</option>
+                        <option value="parent" {% if person.relationship == "parent" %}selected{% endif %}>Parent</option>
+                        <option value="sibling" {% if person.relationship == "sibling" %}selected{% endif %}>Sibling</option>
+                        <option value="spouse" {% if person.relationship == "spouse" %}selected{% endif %}>Spouse</option>
+                        <option value="child" {% if person.relationship == "child" %}selected{% endif %}>Child</option>
+                        <option value="other" {% if person.relationship == "other" %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-12 col-sm-6">
+                        <div class="field-group form-group">
+                            <label>Date of Birth </label>
+                            <input class="form-control"
+                                   type="date"
+                                   name="date_of_birth"
+                                   value="{{ person.date_of_birth|date:'Y-m-d' }}"required>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                        <div class="field-group form-group">
+                            <label>Sex</label>
+                            <select class="form-control" name="sex" required>
+                                <option value="">Select</option>
+                                <option value="M" {% if person.sex == "M" %}selected{% endif %}>Male</option>
+                                <option value="F" {% if person.sex == "F" %}selected{% endif %}>Female</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-submit mt-2">
+                    <button class="btn btn-primary btn-block" type="submit">
+                        {% if person %}
+                            Save Changes
+                        {% elif is_self %}
+                            Create Profile
+                        {% else %}
+                            Add Member
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

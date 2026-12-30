@@ -1,0 +1,210 @@
+{% extends "cardia/layout.html" %}
+{% block body %}
+
+<div class="mb-3">
+            <a href="{% url 'dashboard' %}"
+               class="back-link btn btn-outline-secondary btn-sm">
+                Back to Dashboard
+            </a>
+        </div>
+<div class="assessment-page" id="assessment-page" data-has-result="{% if prediction != None %}true{% else %}false{% endif %}">
+
+    <!-- First-Visit Medical Disclaimer Pop-up -->
+    <div class="popup-overlay" id="disclaimer-popup" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1050; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="popup-card card p-4 shadow" style="max-width: 460px; width: 100%;">
+            <h3 class="popup-title h5 mb-2">Assessment Notice</h3>
+            <p class="popup-text text-muted mb-2">
+                CARDIA provides an experimental risk assessment based on statistical patterns, not a medical diagnosis.
+            </p>
+            <p class="popup-text text-muted small mb-3">
+                If you or someone else is experiencing chest pain, shortness of breath, dizziness, or other troubling symptoms, please consult a doctor or contact local emergency services immediately.
+            </p>
+            <div class="popup-actions text-right">
+                <button type="button" class="btn btn-primary px-4" id="disclaimer-ok-btn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment Result Pop-up -->
+    {% if prediction != None %}
+    <div class="popup-overlay" id="result-popup" style="display: flex; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1050; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="popup-card card p-4 shadow" style="max-width: 480px; width: 100%;">
+            <h3 class="popup-title h5 mb-2">Assessment Result for {{ person.name.title }}</h3>
+
+            <p class="result-probability mb-2">
+                Estimated probability: <strong>{{ probability }}%</strong>
+            </p>
+
+            {% if prediction == 1 %}
+                <p class="result-status text-danger mb-2">
+                    Model output: Higher risk / heart disease pattern indicated.
+                </p>
+                <p class="urgent-care-note small mb-2">
+                    Please share these readings with a qualified healthcare professional. If experiencing active symptoms such as chest pain or difficulty breathing, seek urgent medical care or contact local emergency services.
+                </p>
+            {% else %}
+                <p class="result-status text-success mb-">
+                    Model output: Lower risk / no heart disease pattern indicated.
+                </p>
+            {% endif %}
+
+            <p class="result-note text-muted small mb-2">
+                Experimental model estimate only, not a medical diagnosis.
+            </p>
+
+            <div class="popup-actions d-flex justify-content-between align-items-center">
+                <a href="{% url 'details' person.id %}" class="btn btn-outline-primary btn-sm">
+                    View Member History
+                </a>
+                <button type="button" class="btn btn-primary px-4" id="result-ok-btn">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Profile Card & Active Profile Link -->
+    <div class="assessment-header card py-2 px-3 mb-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center">
+        <div class="d-flex flex-wrap align-items-center">
+            <h2 class="assessment-title h5 mb-0 mr-3">New Heart Assessment</h2>
+            <a href="{% url 'details' person.id %}" class="profile-link btn btn-outline-primary btn-sm mr-2">
+                {{ person.name.title }}
+            </a>
+            <span class="badge badge-secondary mr-1">{{ person.get_relationship_display }}</span>
+            <span class="badge badge-secondary mr-1">{{ person.get_sex_display }}</span>
+            <span class="badge badge-secondary">{{ person.get_age_display }}</span>
+        </div>
+        <small class="text-muted">
+            Trained on <a href="https://www.kaggle.com/datasets/fedesoriano/heart-failure-prediction" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; color: inherit;">Kaggle dataset</a>
+        </small>
+    </div>
+</div>
+
+    
+
+    {% if message %}
+        <div class="assessment-error alert alert-danger" role="alert">{{ message }}</div>
+    {% endif %}
+
+    <!-- 3-Column Assessment Form -->
+    <form class="assessment-form card p-4" id="assessment-form" action="{% url 'prediction' person.id %}" method="post">
+        {% csrf_token %}
+
+        <div class="assessment-grid row">
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>Age</label>
+                    <input class="form-control" type="number" name="Age" min="1" max="120" value="{{ initial.Age }}" readonly>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>Sex</label>
+                    <input type="hidden" name="Sex" value="{{ person.sex }}">
+                    <input class="form-control" type="text" value="{{ person.get_sex_display }}" readonly>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>Chest Pain Type</label>
+                    <select class="form-control" name="ChestPainType" required>
+                        <option value="">Select</option>
+                        <option value="TA" {% if initial.ChestPainType == "TA" %}selected{% endif %}>Typical Angina</option>
+                        <option value="ATA" {% if initial.ChestPainType == "ATA" %}selected{% endif %}>Atypical Angina</option>
+                        <option value="NAP" {% if initial.ChestPainType == "NAP" %}selected{% endif %}>Non-Anginal Pain</option>
+                        <option value="ASY" {% if initial.ChestPainType == "ASY" %}selected{% endif %}>Asymptomatic</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>Resting Blood Pressure</label>
+                    <input class="form-control" type="number" name="RestingBP" min="1" value="{{ initial.RestingBP }}" required>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>Cholesterol</label>
+                    <input class="form-control" type="number" name="Cholesterol" min="0" value="{{ initial.Cholesterol }}" required>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>Fasting Blood Sugar</label>
+                    <select class="form-control" name="FastingBS" required>
+                        <option value="">Select</option>
+                        <option value="1" {% if initial.FastingBS == 1 %}selected{% endif %}>Greater than 120 mg/dl</option>
+                        <option value="0" {% if initial.FastingBS == 0 %}selected{% endif %}>120 mg/dl or less</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>Resting ECG</label>
+                    <select class="form-control" name="RestingECG" required>
+                        <option value="">Select</option>
+                        <option value="Normal" {% if initial.RestingECG == "Normal" %}selected{% endif %}>Normal</option>
+                        <option value="ST" {% if initial.RestingECG == "ST" %}selected{% endif %}>ST</option>
+                        <option value="LVH" {% if initial.RestingECG == "LVH" %}selected{% endif %}>LVH</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>Maximum Heart Rate</label>
+                    <input class="form-control" type="number" name="MaxHR" min="1" value="{{ initial.MaxHR }}" required>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>Exercise-Induced Angina</label>
+                    <select class="form-control" name="ExerciseAngina" required>
+                        <option value="">Select</option>
+                        <option value="Y" {% if initial.ExerciseAngina == "Y" %}selected{% endif %}>Yes</option>
+                        <option value="N" {% if initial.ExerciseAngina == "N" %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>Oldpeak</label>
+                    <input class="form-control" type="number" name="Oldpeak" step="any" value="{{ initial.Oldpeak }}" required>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4 mb-3">
+                <div class="field-group form-group mb-0">
+                    <label>ST Slope</label>
+                    <select class="form-control" name="ST_Slope" required>
+                        <option value="">Select</option>
+                        <option value="Up" {% if initial.ST_Slope == "Up" %}selected{% endif %}>Up</option>
+                        <option value="Flat" {% if initial.ST_Slope == "Flat" %}selected{% endif %}>Flat</option>
+                        <option value="Down" {% if initial.ST_Slope == "Down" %}selected{% endif %}>Down</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="assessment-submit-row text-center mt-3">
+            <button class="btn btn-primary px-5 py-2" type="submit">
+                Generate Assessment
+            </button>
+        </div>
+    </form>
+
+</div>
+
+
+
+{% endblock %}

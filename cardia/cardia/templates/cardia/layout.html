@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARDIA</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+    <link href="{% static 'cardia/styles.css' %}" rel="stylesheet">
+    <script src="{% static 'cardia/styles.js' %}"></script>
+</head>
+<body class="site-body d-flex flex-column min-vh-100">
+
+    <nav class="site-nav navbar navbar-expand-lg navbar-light bg-white border-bottom">
+        <div class="container">
+            <a class="navbar-brand" href="">CARDIA</a>
+
+            
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    {% if user.is_authenticated %}
+    <li class="nav-item {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'details' %}active{% endif %}">
+        <a class="nav-link nav-user" href="{% if self_person %}{% url 'details' self_person.id %}{% else %}{% url 'dashboard' %}{% endif %}">
+            {{ user.username }}
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'logout' %}">Log Out</a>
+    </li>
+{% else %}
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'login' %}">Log In</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'register' %}">Register</a>
+    </li>
+{% endif %}
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content container py-4 flex-grow-1">
+        {% block body %}
+        {% endblock %}
+    </main>
+
+    <footer class="site-footer border-top py-1 text-center mt-auto">
+        <div class="container">
+            <p class="disclaimer-text text-muted small mb-2">
+                Medical Disclaimer: CARDIA provides experimental model estimates, not medical diagnoses.
+            </p>
+            <p class="credit-text text-muted small mb-0">
+                <strong>• Built by</strong>  <a href="https://aypy01.github.io/" target="_blank" rel="noopener noreferrer" class="credit-link">  AYPY</a> •
+            </p>
+        </div>
+    </footer>
+
+    
+</body>
+</html>

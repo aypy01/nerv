@@ -1,0 +1,6 @@
+Django
+tensorflow
+numpy
+pandas
+scikit-learn
+tflite-runtime

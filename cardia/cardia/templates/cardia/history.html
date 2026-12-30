@@ -1,0 +1,96 @@
+{% extends "cardia/layout.html" %}
+
+{% block title %}CARDIA | Prediction History{% endblock %}
+
+{% block body %}
+
+<div class="history-page">
+
+    <!-- Header -->
+    <div class="history-header pb-2 mb-4 border-bottom">
+        <div class="mb-2">
+            <a href="{% url 'dashboard' %}" class="back-link btn btn-outline-secondary btn-sm">
+                Back to Dashboard
+            </a>
+        </div>
+        <h2 class="h3 mb-1">Prediction History</h2>
+        <p class="text-muted mb-0">View recent assessments and the individual history of each profile.</p>
+    </div>
+
+    <!-- Profile History (4-Col Grid) -->
+    <div class="profile-history mb-5">
+        <h3 class="section-title h4 mb-1">Profile History</h3>
+        <p class="text-muted small mb-3">Select a profile to view its complete assessment history.</p>
+
+        <div class="row">
+            {% for person in people %}
+                <div class="col-12 col-sm-6 col-lg-3 mb-3">
+                    <div class="profile-card card h-100 shadow-sm p-3 d-flex flex-column justify-content-between">
+                        <div class="profile-info mb-3">
+                            <h4 class="h5 mb-1">{{ person.name.title }}</h4>
+                            <span class="badge badge-secondary">{{ person.get_relationship_display }}</span>
+                            <div class="text-muted small mt-2">
+                                Total assessments: <strong>{{ person.prediction_count }}</strong>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'details' person.id %}" class="btn btn-outline-primary btn-sm btn-block">
+                            View Full History
+                        </a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <p class="text-muted">No profiles have been created yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recent Assessments (Up to 10 in Compact Grid) -->
+    <div class="recent-assessments">
+        <h3 class="section-title h5 mb-1">Recent Assessments</h3>
+
+        <div class="recent-grid row">
+            {% for prediction in recent_predictions|slice:":10" %}
+                <div class="col-12 col-sm-6 col-lg-3 mb-3">
+                    <div class="assessment-card card h-100 shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h4 class="h6 mb-0">{{ prediction.person.name.title }}</h4>
+                            <small class="text-muted ml-2">
+                                {{ prediction.created_at|date:"d M Y" }}
+                            </small>
+                        </div>
+
+                        <div class="mb-2">
+                            {% if prediction.predicted_class == 1 %}
+                                <span class="badge badge-danger">Higher risk ({{ prediction.probability|floatformat:2 }}%)</span>
+                            {% else %}
+                                <span class="badge badge-success">Lower risk ({{ prediction.probability|floatformat:2 }}%)</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="text-muted small">
+                            {% if prediction.predicted_class == 1 %}
+                                Heart disease present
+                            {% else %}
+                                Heart disease absent
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body text-muted">
+                            No assessments have been recorded yet.
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

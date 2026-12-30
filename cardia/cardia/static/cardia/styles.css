@@ -1,0 +1,361 @@
+/* ==========================================================================
+   CARDIA — Iron-Gall & Old Parchment Stylesheet
+   Zero-radius blunt geometry, standard web fonts, responsive layout
+   ========================================================================== */
+
+:root {
+    --ink-black: #000000;
+    --old-parchment: #D8C9AA;
+    --antique-brown: #806044;
+    --oxblood: #783D36;
+    --muted-olive: #A39473;
+    --bone: #E8DDC6;
+
+    --surface-card: rgba(232, 221, 198, 0.705);
+    --surface-subtle: rgba(216, 201, 170, 0);
+    --border-ink: rgba(36, 33, 29, 0.28);
+    --border-strong: #24211D;
+    --text-muted-custom: #3f3f3f;
+    --font-serif: Georgia, "Times New Roman", Times, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Blunt zero-radius geometry across Bootstrap 4 components */
+*,
+*::before,
+*::after {
+    border-radius: 0 !important;
+}
+
+/* Matte parchment + anatomical heart background */
+body.site-body {
+    font-family: var(--font-sans);
+    color: var(--ink-black);
+    background-color: var(--old-parchment);
+    background-image:
+        linear-gradient(
+            rgba(232, 221, 198, 0.70),
+            rgba(216, 201, 170, 0.68)
+        ),
+        url("images/cardia_bg.png");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    overflow-x: hidden;
+}
+
+/* Keep fixed background smooth on touch/mobile devices */
+@media (max-width: 768px) {
+    body.site-body {
+        background-attachment: scroll;
+        background-position: center top;
+    }
+}
+
+/* Headings & display accents using standard system serif */
+h1, h2, h3, h4,
+.navbar-brand,
+.landing-title,
+.section-title,
+.form-title,
+.auth-heading {
+    
+    font-family: var(--font-serif);
+    color: var(--ink-black);
+    letter-spacing: 0.02em;
+    
+}
+
+.landing-title {
+    color: var(--oxblood);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 5vw, 3.75rem);
+    line-height: 1.08;
+    margin-bottom: 0.5rem;
+}
+
+.landing-subtitle {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--antique-brown);
+    font-size: clamp(1.05rem, 2vw, 1.45rem);
+    margin-bottom: 2rem;
+}
+
+.landing-description {
+    color: var(--ink-black);
+    font-size: 1.3rem;
+    line-height: 1.5;
+    max-width: 44rem;
+}
+
+
+/* Navigation bar */
+.site-nav.navbar {
+    background-color: rgba(216, 201, 170, 0.325) !important;
+    border-bottom: 1px solid var(--border-ink) !important;
+     box-shadow: 3px 3px 0 rgba(36, 33, 29, 0.18) !important;
+}
+
+.site-nav .navbar-brand {
+    color: var(--oxblood) !important;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.site-nav .nav-link {
+    display: inline-block;
+    background-color: var(--bone);
+    color: var(--ink-black) !important;
+    border: 0px solid var(--antique-brown);
+    border-radius: 0;
+    padding: 0.4rem 0.85rem !important;
+    margin-left: 0.45rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.3;
+    box-shadow: 2px 2px 0 rgba(36, 33, 29, 0.25);
+    transition: transform 0.14s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.site-nav .nav-link:hover,
+.site-nav .nav-link:focus {
+    color: var(--bone) !important;
+    background-color: var(--antique-brown);
+    border-color: var(--ink-black);
+    transform: translateY(0.2rem);
+    box-shadow: 2px 2px 0 var(--ink-black);
+}
+
+
+
+/* Logged-in username & active route styling */
+.site-nav .nav-link.nav-user,
+.site-nav .nav-item.active .nav-link {
+    background-color: var(--oxblood);
+    border-color: var(--ink-black);
+    color: var(--bone) !important;
+}
+
+.site-nav .nav-link.nav-user:hover,
+.site-nav .nav-link.nav-user:focus,
+.site-nav .nav-item.active .nav-link:hover,
+.site-nav .nav-item.active .nav-link:focus {
+    background-color: #5E2E28;
+    border-color: var(--ink-black);
+    color: var(--bone) !important;
+}
+
+
+.site-nav .navbar-toggler {
+    border-color: var(--antique-brown);
+}
+
+.site-nav .navbar-toggler-icon {
+    filter: invert(0.88) sepia(0.2);
+}
+
+/* Cards & panels */
+.card,
+.auth-panel,
+.add-member-card,
+.personal-details,
+.history-item,
+.profile-card,
+.assessment-card {
+    background-color: var(--surface-card) !important;
+    border: 0px solid var(--border-ink) !important;
+    box-shadow: 3px 3px 0 rgba(36, 33, 29, 0.18) !important;
+    color: var(--ink-black);
+}
+
+.text-muted,
+.text-muted.small,
+small.text-muted {
+    
+    color: var(--text-muted-custom) !important;
+}
+
+/* Form controls */
+.form-control {
+    background-color: var(--bone);
+    color: var(--ink-black);
+    border: 0px solid var(--antique-brown);
+     box-shadow: 3px 3px 0 rgba(36, 33, 29, 0.18) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.form-control:focus {
+    background-color: var(--bone);
+    color: var(--ink-black);
+    border-color: var(--oxblood);
+    box-shadow: 2px 2px 0 rgba(120, 61, 54, 0.35);
+}
+
+.form-control:disabled, .form-control[readonly]{
+    background-color: var(--muted-olive);
+    color: var(--ink-black);
+    border: 0px solid var(--antique-brown);
+     box-shadow: 3px 3px 0 rgba(36, 33, 29, 0.18) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+/* Active buttons & hover states */
+.btn {
+    border-radius: 100px;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border-width: 1px;
+    transition: transform 0.14s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover,
+.btn:focus {
+    transform: translateY(-0.4rem);
+    box-shadow: 2px 2px 0 var(--ink-black);
+}
+
+.btn:active {
+    transform: translateY(0.1rem);
+    box-shadow: none;
+}
+
+.btn-primary {
+    background-color: var(--oxblood);
+    border-color: var(--oxblood);
+    color: var(--bone);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: #5E2E28;
+    border-color: var(--ink-black);
+    color: var(--bone);
+}
+
+.btn-outline-primary {
+    background-color: #806044b0;
+    border-color: var(--antique-brown);
+    color: var(--ink-black);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background-color: var(--antique-brown);
+    border-color: var(--antique-brown);
+    color: var(--bone);
+}
+
+
+.btn-outline-danger {
+    background-color: transparent;
+    border-color: var(--oxblood);
+    color: var(--oxblood);
+}
+
+.btn-outline-danger:hover,
+.btn-outline-danger:focus {
+    background-color: red;
+    border-color: rgb(255, 255, 255);
+    color: var(--bone);
+}
+
+/* Badges */
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.35em 0.55em;
+    width: 10rem;
+}
+
+.badge-secondary {
+    background-color: var(--muted-olive);
+    color: var(--ink-black);
+}
+
+.badge-danger {
+    background-color: rgb(172, 37, 37);
+    color: var(--bone);
+}
+
+.badge-success {
+    background-color: #3E5C3A;
+    color: var(--bone);
+}
+
+/* Footer */
+.site-footer {
+    
+    font-size: 1rem;
+    background-color: rgba(216, 201, 170, 0.60);
+    border-top: 1px solid var(--border-ink) !important;
+}
+
+/* Quiet, Google-like link styling inside the footer */
+.credit-link {
+    color: var(--oxblood, #24211D) !important;
+    font-weight: 900;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(36, 33, 29, 0.35);
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.credit-link:hover,
+.credit-link:focus {
+    color: var(--ink-black, #783D36) !important;
+    border-bottom-color: var(--oxblood, #783D36);
+    text-decoration: none;
+}
+
+
+/* Remove mobile/browser blue tap flash */
+a,
+button,
+.btn,
+.nav-link {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Kill Bootstrap 4 default blue focus ring on all buttons */
+.btn:focus,
+.btn.focus,
+.btn:not(:disabled):not(.disabled):active:focus,
+.btn:not(:disabled):not(.disabled).active:focus {
+    box-shadow: 2px 2px 0 var(--ink-black) !important;
+    outline: none !important;
+}
+
+/* Primary button (Oxblood) active/pressed state */
+.btn-primary:not(:disabled):not(.disabled):active,
+.btn-primary:not(:disabled):not(.disabled).active {
+    background-color: #4D241F !important;
+    border-color: var(--ink-black) !important;
+    color: var(--bone) !important;
+}
+
+/* Outline-primary button (Antique Brown) active/pressed state */
+.btn-outline-primary:not(:disabled):not(.disabled):active,
+.btn-outline-primary:not(:disabled):not(.disabled).active {
+    background-color: #634932 !important;
+    border-color: var(--ink-black) !important;
+    color: var(--bone) !important;
+}
+
+/* Outline-secondary button (Muted Olive) active/pressed state */
+.btn-outline-secondary:not(:disabled):not(.disabled):active,
+.btn-outline-secondary:not(:disabled):not(.disabled).active {
+    background-color: #87795B !important;
+    border-color: var(--ink-black) !important;
+    color: var(--ink-black) !important;
+}
+
+/* Outline-danger button active/pressed state */
+.btn-outline-danger:not(:disabled):not(.disabled):active,
+.btn-outline-danger:not(:disabled):not(.disabled).active {
+    background-color: #4D241F !important;
+    border-color: var(--ink-black) !important;
+    color: var(--bone) !important;
+}
