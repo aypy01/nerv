@@ -101,4 +101,12 @@
     </div>
 </div>
 
+{% if limit_reached %}
+<script>
+    alert("You have reached the maximum limit of 3 family members.");
+    window.location.href = "{% url 'cardia:dashboard' %}";
+</script>
+{% endif %}
+
 {% endblock %}
+

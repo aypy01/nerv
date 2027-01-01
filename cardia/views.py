@@ -235,15 +235,23 @@ def cardia(request, person_id):
     return render(request, "cardia/prediction.html", context)
 
 
+
 @login_required
 def add_person(request):
     is_self = request.GET.get("self") == "true"
 
-    if is_self and Person.objects.filter(
-        owner=request.user,
-        relationship="self"
-    ).exists():
+    people = Person.objects.filter(owner=request.user)
+
+    # Prevent duplicate personal profiles.
+    if is_self and people.filter(relationship="self").exists():
         return HttpResponseRedirect(reverse("cardia:dashboard"))
+
+    # Limit additional family profiles to three.
+    if not is_self and people.exclude(relationship="self").count() >= 3:
+        return render(request, "cardia/add.html", {
+            "is_self": is_self,
+            "limit_reached": True,
+        })
 
     if request.method == "POST":
         relationship = "self" if is_self else request.POST["relationship"]
