@@ -17,12 +17,17 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+from django.shortcuts import render
 from django.views.generic import RedirectView
 from django.conf import settings
+
+def home(request):
+    return render(request, "index.html")
 
 urlpatterns = [
     path("favicon.ico", RedirectView.as_view(url=settings.STATIC_URL + "favicon.ico")),
     path("admin/", admin.site.urls),
-    path('nerv/', include('nerv.urls')),
-    path('', RedirectView.as_view(url='/nerv/', permanent=True)),
+    path("nerv/", include("nerv.urls")),
+    path("cardia/", include("cardia.urls")),
+    path("", home, name="home"),
 ]

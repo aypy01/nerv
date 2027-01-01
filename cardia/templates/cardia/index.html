@@ -1,0 +1,42 @@
+{% extends "cardia/layout.html" %}
+
+{% block body %}
+
+<div class="landing-page">
+    <div class="row align-items-center">
+
+        <!-- 70% Introductory Area -->
+        <div class="landing-intro col-12 col-lg-8 mb-4 mb-lg-0">
+            <h1 class="landing-title">CARDIA</h1>
+            <p class="landing-subtitle">
+                Cardiovascular Assessment &amp; Risk Detection Intelligence Application
+            </p>
+            <p class="landing-description">
+                Track cardiovascular risk estimates and assessment history for yourself and your family in one organized workspace.
+            </p>
+            <p class="landing-description text-muted">
+                Experimental prediction estimates only,not a medical diagnosis.
+            </p>
+        </div>
+
+        <!-- 30% Account Access Area -->
+        <div class="landing-auth col-12 col-lg-4">
+            <div class="auth-panel card p-4">
+                <h2 class="auth-heading h5 mb-3">Get Started</h2>
+
+                <div class="auth-actions d-flex flex-column">
+                    <a href="{% url 'cardia:login' %}" class="btn btn-primary mb-2">
+                        Log In
+                    </a>
+                    <a href="{% url 'cardia:register' %}" class="btn btn-outline-primary mb-2">
+                        Sign Up
+                    </a>
+                    
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

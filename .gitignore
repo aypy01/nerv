@@ -16,3 +16,6 @@ db.sqlite3-journal
 env/
 *.manifest
 *.spec
+
+# Django collected static files
+staticfiles/

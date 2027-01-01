@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nerv: — Neural Experiments &amp; Real-world Validation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Inter:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Inter"', '"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0c0c0b',
+            obsidianSoft: '#141412',
+            gold: '#c8a96e',
+            goldMid: '#a6894b',
+            goldMuted: '#8c7344',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #0c0c0b;
+      --gold: #c8a96e;
+      --gold-mid: #a6894b;
+      --gold-muted: #8c7344;
+      --hairline: rgba(200, 169, 110, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--gold);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Strict desktop single-screen lock — no vertical or horizontal scroll */
+    @media (min-width: 821px) {
+      html, body {
+        width: 100vw;
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    /* Lightweight procedural matte grain overlay */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.16;
+      mix-blend-mode: screen;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='0.45'/%3E%3C/svg%3E");
+    }
+
+    /* Subtle dark halftone vignette frame */
+    .halftone-frame {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.38) 1.1px, transparent 1.1px);
+      background-size: 8px 8px;
+      -webkit-mask-image: radial-gradient(ellipse 68% 68% at 48% 50%, transparent 42%, rgba(0, 0, 0, 0.92) 100%);
+      mask-image: radial-gradient(ellipse 68% 68% at 48% 50%, transparent 42%, rgba(0, 0, 0, 0.92) 100%);
+    }
+
+    /* Pure-CSS Fluted / Ribbed Office-Shade Fractal Glass Stage */
+    .fractal-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+      perspective: 1100px;
+      background-color: var(--bg-obsidian);
+    }
+
+    .fractal-tilt-layer {
+      position: absolute;
+      inset: -10%;
+      width: 120%;
+      height: 120%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Warm diffused matte golden light glowing from right -> left */
+    .fractal-light {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 82% at 88% 48%, rgba(200, 169, 110, 0.44) 0%, rgba(166, 137, 75, 0.24) 38%, rgba(140, 115, 68, 0.08) 64%, rgba(12, 12, 11, 0) 86%),
+        linear-gradient(270deg, rgba(200, 169, 110, 0.28) 0%, rgba(166, 137, 75, 0.14) 32%, rgba(12, 12, 11, 0.92) 72%, rgba(12, 12, 11, 1) 100%);
+    }
+
+    /* Vertical fluted office-shade glass ribs */
+    .fractal-ribs {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(200, 169, 110, 0.12) 0px,
+        rgba(200, 169, 110, 0.03) 6px,
+        rgba(12, 12, 11, 0.56) 14px,
+        rgba(12, 12, 11, 0.74) 22px,
+        rgba(200, 169, 110, 0.06) 28px,
+        rgba(200, 169, 110, 0.14) 32px
+      );
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      /* Fade glass intensity smoothly toward the left content column for crisp legibility */
+      -webkit-mask-image: linear-gradient(270deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.28) 64%, rgba(0, 0, 0, 0) 86%);
+      mask-image: linear-gradient(270deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.28) 64%, rgba(0, 0, 0, 0) 86%);
+    }
+
+    /* Hairline horizontal dividers in matte antique gold */
+    .hairline-b { border-bottom: 1.5px solid var(--hairline); }
+    .hairline-t { border-top: 1.5px solid var(--hairline); }
+
+    /* Authentic IBM-logo-style horizontal scanline cutout effect in matte gold */
+    .ibm-scanline {
+      font-weight: 800;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        #c8a96e 0px,
+        #c8a96e 4px,
+        transparent 4px,
+        transparent 6px
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .ibm-scanline-sm {
+      font-weight: 800;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        #c8a96e 0px,
+        #c8a96e 3px,
+        transparent 3px,
+        transparent 4.5px
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Subtle GPU-composited foreground counter-parallax container */
+    .content-parallax {
+      will-change: transform;
+      transform-style: preserve-3d;
+    }
+
+    /* Kinetic Products "Burger" container spacing animation */
+    .products-deck {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: gap 0.45s cubic-bezier(0.22, 1, 0.36, 1), padding 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .products-deck:hover {
+      gap: 20px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    .deck-rule {
+      height: 1.5px;
+      background: rgba(200, 169, 110, 0.28);
+      width: 100%;
+      transition: background-color 0.3s ease;
+    }
+
+    .products-deck:hover .deck-rule {
+      background: var(--gold);
+    }
+
+    /* Individual Product Row with matte gold/charcoal particle explode canvas */
+    .product-item {
+      position: relative;
+      display: block;
+      text-decoration: none;
+      color: var(--gold);
+      padding: 14px 16px;
+      border: 1.5px solid rgba(200, 169, 110, 0.24);
+      background: rgba(20, 20, 18, 0.62);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.3s ease,
+                  background-color 0.3s ease;
+      overflow: visible;
+    }
+
+    .product-item:hover {
+      border-color: var(--gold);
+      background: rgba(200, 169, 110, 0.08);
+      transform: translateX(4px);
+    }
+
+    .product-explode-canvas {
+      position: absolute;
+      inset: -28px -32px;
+      width: calc(100% + 64px);
+      height: calc(100% + 56px);
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .product-desc {
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(5px);
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.32s ease,
+                  transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  margin-top 0.32s ease;
+    }
+
+    .product-item:hover .product-desc {
+      max-height: 76px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 8px;
+    }
+
+    .product-arrow {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .product-item:hover .product-arrow {
+      transform: translate(4px, -4px);
+    }
+
+    /* Buy Me a Coffee neural spider-web boundary */
+    .coffee-boundary {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 12px 0;
+      margin: 0;
+    }
+
+    #coffeeWebCanvas {
+      position: absolute;
+      inset: -44px -48px;
+      width: calc(100% + 96px);
+      height: calc(100% + 88px);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .coffee-btn {
+      position: relative;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 22px;
+      background: #141412;
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .coffee-btn:hover {
+      background: var(--gold);
+      color: #0c0c0b;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="selection:bg-gold selection:text-obsidian">
+
+  <!-- Procedural grain + dark halftone edge frame -->
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="halftone-frame" aria-hidden="true"></div>
+
+  <!-- Pure-CSS Fluted Office-Shade Fractal Glass Background Layer (Right -> Left) -->
+  <div class="fractal-stage" id="fractalStage" aria-hidden="true">
+    <div class="fractal-tilt-layer" id="fractalTiltLayer">
+      <div class="fractal-light"></div>
+      <div class="fractal-ribs"></div>
+    </div>
+  </div>
+
+  <!-- Split Viewport Shell -->
+  <main class="relative z-10 w-full min-h-screen lg:h-[100dvh] flex flex-col lg:flex-row">
+
+    <!-- ==================== LEFT COLUMN (~52%) ==================== -->
+    <section class="content-parallax w-full lg:w-[52%] flex flex-col justify-between px-6 sm:px-10 lg:px-12 py-6 lg:py-8 relative" id="contentParallax">
+
+      <!-- Minimalist Brutalist Header with Buy Me a Coffee button beside nerv: -->
+      <header class="hairline-b pb-5 flex flex-wrap items-end justify-between gap-4 sm:gap-6">
+        <div>
+          <p class="font-mono text-[10px] font-bold tracking-[0.22em] uppercase text-goldMuted mb-2">
+            INDEX 01 &mdash; ARCHIVE
+          </p>
+          <h1 class="font-display text-6xl sm:text-7xl tracking-tighter leading-[0.88] ibm-scanline select-none">
+            nerv:
+          </h1>
+        </div>
+
+        <!-- Neural Spider-Web "Buy Me a Coffee" Button -->
+        <div class="coffee-boundary" id="coffeeBoundary">
+          <canvas id="coffeeWebCanvas" aria-hidden="true"></canvas>
+          <a href="https://buymeacoffee.com/aypy" target="_blank" rel="noopener noreferrer" class="coffee-btn" id="coffeeBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
+              <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
+              <line x1="6" y1="1" x2="6" y2="4" />
+              <line x1="10" y1="1" x2="10" y2="4" />
+              <line x1="14" y1="1" x2="14" y2="4" />
+            </svg>
+            <span class="font-mono text-xs font-bold tracking-[0.14em] uppercase">Buy Me a Coffee</span>
+            <span class="font-mono text-xs font-bold">&#8599;</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Middle Editorial Controls -->
+      <div class="flex-1 flex flex-col justify-center py-6 lg:py-4 gap-6 lg:gap-8">
+
+        <p class="font-sans text-sm sm:text-[15px] font-semibold leading-snug text-goldMid max-w-md">
+          Organic structure mapped to computation. Experimental neural sandboxes and clinical risk intelligence.
+        </p>
+
+        <!-- Kinetic Products Section ("Burger" spacing expansion) -->
+        <div class="w-full max-w-lg">
+          <div class="flex items-center justify-between mb-2 font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-gold">
+            <span>PRODUCTS</span>
+            <span class="text-goldMuted">02</span>
+          </div>
+
+          <div class="products-deck" id="productsDeck">
+            <div class="deck-rule"></div>
+
+            <!-- Product 1: NERV -->
+            <a href="/nerv/" class="product-item group" data-product="nerv">
+              <canvas class="product-explode-canvas" aria-hidden="true"></canvas>
+              <div class="relative z-10 flex items-start justify-between gap-4">
+                <div>
+                  <div class="font-mono text-[10px] font-bold tracking-[0.16em] text-goldMuted mb-0.5">01</div>
+                  <h2 class="font-display text-3xl sm:text-4xl tracking-tight leading-none ibm-scanline-sm">
+                    NERV
+                  </h2>
+                </div>
+                <span class="product-arrow font-mono text-lg font-bold text-gold leading-none pt-1">&#8599;</span>
+              </div>
+              <div class="product-desc relative z-10 border-t border-gold/20 pt-2">
+                <p class="font-sans text-xs sm:text-[13px] font-semibold leading-relaxed text-goldMid">
+                  Neural Experiments &amp; Real-world Validation &mdash; an experimental playground.
+                </p>
+              </div>
+            </a>
+
+            <!-- Product 2: CARDIA -->
+            <a href="/cardia/" class="product-item group" data-product="cardia">
+              <canvas class="product-explode-canvas" aria-hidden="true"></canvas>
+              <div class="relative z-10 flex items-start justify-between gap-4">
+                <div>
+                  <div class="font-mono text-[10px] font-bold tracking-[0.16em] text-goldMuted mb-0.5">02</div>
+                  <h2 class="font-display text-3xl sm:text-4xl tracking-tight leading-none ibm-scanline-sm">
+                    CARDIA
+                  </h2>
+                </div>
+                <span class="product-arrow font-mono text-lg font-bold text-gold leading-none pt-1">&#8599;</span>
+              </div>
+              <div class="product-desc relative z-10 border-t border-gold/20 pt-2">
+                <p class="font-sans text-xs sm:text-[13px] font-semibold leading-relaxed text-goldMid">
+                  Cardiovascular Assessment &amp; Risk Detection Intelligence Application.
+                </p>
+              </div>
+            </a>
+
+            <div class="deck-rule"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Larger, Clearer Footer pinned at bottom -->
+      <footer class="hairline-t pt-5 pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-sm font-bold tracking-wider">
+        <nav class="flex flex-wrap items-center gap-6">
+          <a href="https://aypy01.github.io/" target="_blank" rel="noopener noreferrer" class="py-1 text-gold hover:text-goldMuted transition-colors underline underline-offset-4 decoration-gold/40 hover:decoration-gold">
+            Website
+          </a>
+          <a href="https://github.com/aypy01" target="_blank" rel="noopener noreferrer" class="py-1 text-gold hover:text-goldMuted transition-colors underline underline-offset-4 decoration-gold/40 hover:decoration-gold">
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/aditya-yadav-77061a33a/" target="_blank" rel="noopener noreferrer" class="py-1 text-gold hover:text-goldMuted transition-colors underline underline-offset-4 decoration-gold/40 hover:decoration-gold">
+            LinkedIn
+          </a>
+        </nav>
+        <div class="text-goldMuted font-semibold">
+          AYPY &copy; 2027
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== RIGHT BREATHING SPACE (~48%) ==================== -->
+    <section class="hidden lg:block lg:w-[48%] lg:h-[100dvh] pointer-events-none" aria-hidden="true"></section>
+
+  </main>
+
+  <script>
+    /* =====================================================================
+       1. LIGHTWEIGHT GPU-COMPOSITED 3D PARALLAX TILT (GLASS + FOREGROUND)
+       ===================================================================== */
+    (function initParallax() {
+      const glassLayer = document.getElementById('fractalTiltLayer');
+      const contentLayer = document.getElementById('contentParallax');
+
+      let targetX = 0, targetY = 0;
+      let currentX = 0, currentY = 0;
+      let rafId = null;
+
+      function update() {
+        currentX += (targetX - currentX) * 0.08;
+        currentY += (targetY - currentY) * 0.08;
+
+        // Background fractal glass tilts gently in 3D space
+        const gRx = (-currentY * 4.5).toFixed(2);
+        const gRy = (currentX * 5.5).toFixed(2);
+        const gTx = (currentX * -14).toFixed(2);
+        const gTy = (currentY * -10).toFixed(2);
+        glassLayer.style.transform = `translate3d(${gTx}px, ${gTy}px, 0) rotateX(${gRx}deg) rotateY(${gRy}deg) scale(1.06)`;
+
+        // Foreground panel gets a subtle counter-depth shift for crisp legibility
+        const cTx = (currentX * 5).toFixed(2);
+        const cTy = (currentY * 3.5).toFixed(2);
+        contentLayer.style.transform = `translate3d(${cTx}px, ${cTy}px, 0)`;
+
+        // Stop rAF loop once settled to keep idle CPU usage near zero
+        if (Math.abs(targetX - currentX) > 0.001 || Math.abs(targetY - currentY) > 0.001) {
+          rafId = requestAnimationFrame(update);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function onMove(e) {
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        targetX = (cx / window.innerWidth) * 2 - 1;
+        targetY = (cy / window.innerHeight) * 2 - 1;
+        if (!rafId) rafId = requestAnimationFrame(update);
+      }
+
+      function onLeave() {
+        targetX = 0;
+        targetY = 0;
+        if (!rafId) rafId = requestAnimationFrame(update);
+      }
+
+      window.addEventListener('mousemove', onMove, { passive: true });
+      document.addEventListener('mouseleave', onLeave);
+    })();
+
+
+    /* =====================================================================
+       2. INDIVIDUAL PRODUCT MATTE GOLD / CHARCOAL PARTICLE EXPLODE EFFECT
+       ===================================================================== */
+    (function initProductExplode() {
+      const items = document.querySelectorAll('.product-item');
+
+      items.forEach((item) => {
+        const canvas = item.querySelector('.product-explode-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = 0, height = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let particles = [];
+        let animating = false;
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          width = rect.width;
+          height = rect.height;
+          canvas.width = Math.max(1, Math.floor(width * dpr));
+          canvas.height = Math.max(1, Math.floor(height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function spawnBurst() {
+          resize();
+          const cx = width * 0.5;
+          const cy = height * 0.5;
+          const count = 26;
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 1.2 + Math.random() * 3.4;
+            const onEdgeX = (Math.random() - 0.5) * (width * 0.68);
+            const onEdgeY = (Math.random() - 0.5) * (height * 0.42);
+            particles.push({
+              x: cx + onEdgeX,
+              y: cy + onEdgeY,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              size: 1.5 + Math.random() * 3.2,
+              alpha: 0.72 + Math.random() * 0.28,
+              decay: 0.02 + Math.random() * 0.022,
+              gold: Math.random() > 0.35,
+            });
+          }
+          if (!animating) {
+            animating = true;
+            requestAnimationFrame(tick);
+          }
+        }
+
+        function tick() {
+          ctx.clearRect(0, 0, width, height);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.94;
+            p.vy *= 0.94;
+            p.alpha -= p.decay;
+            if (p.alpha <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            ctx.fillStyle = p.gold
+              ? `rgba(200, 169, 110, ${p.alpha})`
+              : `rgba(140, 115, 68, ${p.alpha * 0.72})`;
+            ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+          }
+          if (particles.length > 0) {
+            requestAnimationFrame(tick);
+          } else {
+            animating = false;
+          }
+        }
+
+        item.addEventListener('mouseenter', spawnBurst);
+        window.addEventListener('resize', resize);
+      });
+    })();
+
+
+    /* =====================================================================
+       3. NEURAL SPIDER-WEB & FROSTED GOLD SHATTER FOR BUY ME A COFFEE BUTTON
+       ===================================================================== */
+    (function initCoffeeWeb() {
+      const btn = document.getElementById('coffeeBtn');
+      const canvas = document.getElementById('coffeeWebCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = 0, height = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let btnRectLocal = { x: 0, y: 0, w: 0, h: 0 };
+
+      const pointer = { x: -999, y: -999, inside: false };
+      let wasInside = false;
+      let tendrils = [];
+      let shards = [];
+      let frostFlash = 0;
+
+      function resize() {
+        const cRect = canvas.getBoundingClientRect();
+        width = cRect.width;
+        height = cRect.height;
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const bRect = btn.getBoundingClientRect();
+        btnRectLocal = {
+          x: bRect.left - cRect.left,
+          y: bRect.top - cRect.top,
+          w: bRect.width,
+          h: bRect.height,
+        };
+      }
+
+      function createTendrils() {
+        tendrils = [];
+        const count = 16;
+        const { x, y, w, h } = btnRectLocal;
+        for (let i = 0; i < count; i++) {
+          const t = i / count;
+          let ax, ay;
+          if (t < 0.25) {
+            ax = x + (t / 0.25) * w;
+            ay = y;
+          } else if (t < 0.5) {
+            ax = x + w;
+            ay = y + ((t - 0.25) / 0.25) * h;
+          } else if (t < 0.75) {
+            ax = x + w - ((t - 0.5) / 0.25) * w;
+            ay = y + h;
+          } else {
+            ax = x;
+            ay = y + h - ((t - 0.75) / 0.25) * h;
+          }
+          tendrils.push({
+            ax, ay,
+            phase: Math.random() * Math.PI * 2,
+            amp: 5 + Math.random() * 12,
+            reach: 0,
+          });
+        }
+      }
+
+      function triggerShatter(lastX, lastY) {
+        frostFlash = 1.0;
+        shards = [];
+        tendrils.forEach((td) => {
+          const ex = td.ax + (lastX - td.ax) * td.reach;
+          const ey = td.ay + (lastY - td.ay) * td.reach;
+          for (let s = 1; s <= 4; s++) {
+            const frac = s / 4;
+            const px = td.ax + (ex - td.ax) * frac;
+            const py = td.ay + (ey - td.ay) * frac;
+            const angle = Math.random() * Math.PI * 2;
+            const spd = 0.6 + Math.random() * 2.0;
+            shards.push({
+              x: px,
+              y: py,
+              vx: Math.cos(angle) * spd,
+              vy: Math.sin(angle) * spd + 0.25,
+              size: 2 + Math.random() * 4.5,
+              rot: Math.random() * Math.PI,
+              vrot: (Math.random() - 0.5) * 0.14,
+              alpha: 0.95,
+              brightGold: Math.random() > 0.4,
+            });
+          }
+        });
+        tendrils = [];
+      }
+
+      function onMove(e) {
+        const cRect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        const px = cx - cRect.left;
+        const py = cy - cRect.top;
+
+        const isIn = px >= 0 && px <= width && py >= 0 && py <= height;
+        if (isIn) {
+          pointer.x = px;
+          pointer.y = py;
+          if (!wasInside) createTendrils();
+          pointer.inside = true;
+          wasInside = true;
+        } else if (wasInside) {
+          triggerShatter(pointer.x, pointer.y);
+          pointer.inside = false;
+          wasInside = false;
+        }
+      }
+
+      window.addEventListener('mousemove', onMove, { passive: true });
+      window.addEventListener('resize', resize);
+      resize();
+
+      function renderWeb() {
+        ctx.clearRect(0, 0, width, height);
+
+        if (pointer.inside && tendrils.length) {
+          const tNow = performance.now() * 0.003;
+          tendrils.forEach((td) => {
+            td.reach += (1 - td.reach) * 0.14;
+            const dist = Math.hypot(pointer.x - td.ax, pointer.y - td.ay);
+            if (dist > 175) return;
+
+            const alpha = Math.max(0.14, 1 - dist / 185);
+            const ex = td.ax + (pointer.x - td.ax) * td.reach;
+            const ey = td.ay + (pointer.y - td.ay) * td.reach;
+
+            const midX = (td.ax + ex) * 0.5 + Math.sin(tNow * 1.8 + td.phase) * td.amp * 0.42;
+            const midY = (td.ay + ey) * 0.5 + Math.cos(tNow * 1.5 + td.phase) * td.amp * 0.42;
+
+            ctx.beginPath();
+            ctx.moveTo(td.ax, td.ay);
+            ctx.quadraticCurveTo(midX, midY, ex, ey);
+            ctx.strokeStyle = `rgba(200, 169, 110, ${alpha * 0.72})`;
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(200, 169, 110, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(td.ax, td.ay, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Subtle antique gold capture reticle
+          ctx.beginPath();
+          ctx.arc(pointer.x, pointer.y, 3.8, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(200, 169, 110, 0.78)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Frosted matte gold crack outline flash
+        if (frostFlash > 0.01) {
+          ctx.strokeStyle = `rgba(200, 169, 110, ${frostFlash * 0.85})`;
+          ctx.lineWidth = 2.6 * frostFlash;
+          ctx.strokeRect(btnRectLocal.x - 4, btnRectLocal.y - 4, btnRectLocal.w + 8, btnRectLocal.h + 8);
+          frostFlash *= 0.88;
+        }
+
+        // Shattered matte gold/ash shards
+        for (let i = shards.length - 1; i >= 0; i--) {
+          const s = shards[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.96;
+          s.vy *= 0.96;
+          s.rot += s.vrot;
+          s.alpha -= 0.024;
+          if (s.alpha <= 0) {
+            shards.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.rot);
+          ctx.fillStyle = s.brightGold
+            ? `rgba(200, 169, 110, ${s.alpha * 0.88})`
+            : `rgba(140, 115, 68, ${s.alpha * 0.75})`;
+          ctx.strokeStyle = `rgba(200, 169, 110, ${s.alpha * 0.45})`;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(0, -s.size);
+          ctx.lineTo(s.size * 0.65, 0);
+          ctx.lineTo(0, s.size);
+          ctx.lineTo(-s.size * 0.65, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(renderWeb);
+      }
+
+      renderWeb();
+    })();
+  </script>
+</body>
+</html>

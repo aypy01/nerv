@@ -1,0 +1,39 @@
+{% extends "cardia/layout.html" %}
+
+{% block title %}CARDIA | Log In{% endblock %}
+
+{% block body %}
+
+<div class="auth-page row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-6 col-lg-5">
+        <div class="auth-card card p-4">
+
+            <h2 class="auth-title h4 mb-3">Log In</h2>
+
+            {% if message %}
+                <div class="auth-error alert alert-danger py-2">{{ message }}</div>
+            {% endif %}
+
+            <form class="auth-form" action="{% url 'cardia:login' %}" method="post">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <input class="form-control" type="text" name="username" placeholder="Username" autofocus required>
+                </div>
+
+                <div class="form-group">
+                    <input class="form-control" type="password" name="password" placeholder="Password" required>
+                </div>
+
+                <button class="btn btn-primary btn-block" type="submit">Log In</button>
+            </form>
+
+            <p class="auth-switch text-muted small mt-3 mb-0">
+                Don't have an account? <a href="{% url 'cardia:register' %}">Register here</a>
+            </p>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
